@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-modern p-4 p-lg-5">
+      <h3 class="fw-bold mb-1">Publish a New Job Listing</h3>
+      <p class="text-muted small mb-4">Required and preferred skills power the weighted AI candidate ranking engine.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Job Title *</label>
+            <input type="text" name="title" class="form-control" required placeholder="e.g., Backend Python Engineer">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Job Type *</label>
+            <select name="job_type" class="form-select">
+              <option value="Full-time">Full-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Contract">Contract</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Location *</label>
+            <input type="text" name="location" class="form-control" required placeholder="e.g., Bengaluru / Hybrid">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Salary Range (Optional)</label>
+            <input type="text" name="salary_display" class="form-control" placeholder="e.g., ₹8–12 LPA">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Required Skills (comma-separated)</label>
+            <input type="text" name="required_skills" class="form-control" placeholder="Python, Flask, PostgreSQL, REST APIs">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Preferred Skills (comma-separated)</label>
+            <input type="text" name="preferred_skills" class="form-control" placeholder="Docker, AWS, pytest">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Min Experience (Months)</label>
+            <input type="number" name="min_experience_months" class="form-control" min="0" value="0">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Education Requirement</label>
+            <input type="text" name="education_requirement" class="form-control" placeholder="B.Tech / MCA / B.Sc CS">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Category</label>
+            <input type="text" name="category" class="form-control" placeholder="Software Engineering">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Job Description *</label>
+            <textarea name="description" rows="5" class="form-control" required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-4 px-4 fw-semibold">Publish Job Listing</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

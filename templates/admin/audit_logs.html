@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Immutable Administrative Audit Logs</h2>
+    <p class="text-muted small mb-0">Append-only audit record of approvals, rejections, suspensions, bans, restorations, job moderation, report resolution, and sensitive data access.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="action" class="form-control form-control-sm" value="{{ action_filter }}" placeholder="Filter by action code">
+    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+  </form>
+</div>
+
+<div class="card-modern p-3 table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Timestamp (UTC)</th>
+        <th>Admin ID</th>
+        <th>Action</th>
+        <th>Target</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td class="small text-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td class="small">#{{ log.admin_id }}</td>
+          <td><span class="badge bg-dark">{{ log.action }}</span></td>
+          <td class="small"><strong>{{ log.target_type }}</strong> #{{ log.target_id }} · {{ log.target_label }}</td>
+          <td class="small">{{ log.reason }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

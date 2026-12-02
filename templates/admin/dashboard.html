@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-sidebar-header p-4 mb-4 shadow-sm">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-light text-dark mb-2"><i class="bi bi-shield-lock me-1"></i>Super Administrator Control Plane</span>
+      <h2 class="fw-bold mb-1">Platform Governance & Analytics</h2>
+      <p class="mb-0 opacity-75">Real-time PostgreSQL metrics, company verification queue, fraud flags, and immutable audit logs.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.companies', status='Pending Verification') }}" class="btn btn-warning btn-sm fw-semibold">
+        Pending Companies ({{ stats.pending_companies }})
+      </a>
+      <a href="{{ url_for('admin.reports') }}" class="btn btn-light btn-sm fw-semibold">
+        Pending Reports ({{ stats.pending_reports }})
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Total Students</div><div class="fs-3 fw-bold">{{ stats.total_students }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Total Companies</div><div class="fs-3 fw-bold">{{ stats.total_companies }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Approved Companies</div><div class="fs-3 fw-bold text-success">{{ stats.approved_companies }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Pending Verif.</div><div class="fs-3 fw-bold text-warning">{{ stats.pending_companies }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Suspended</div><div class="fs-3 fw-bold text-warning">{{ stats.suspended_accounts }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Banned</div><div class="fs-3 fw-bold text-danger">{{ stats.banned_accounts }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Active Jobs</div><div class="fs-3 fw-bold text-primary">{{ stats.active_jobs }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Removed/Hidden Jobs</div><div class="fs-3 fw-bold text-danger">{{ stats.removed_jobs }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Applications</div><div class="fs-3 fw-bold">{{ stats.total_applications }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Pending Reports</div><div class="fs-3 fw-bold text-danger">{{ stats.pending_reports }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Open Fraud Flags</div><div class="fs-3 fw-bold text-warning">{{ stats.open_fraud_flags }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card-modern stat-card admin-stat p-3"><div class="small text-muted">Pending Appeals</div><div class="fs-3 fw-bold">{{ stats.pending_appeals }}</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Pending Company Verifications</h5>
+        <a href="{{ url_for('admin.companies') }}" class="small">Manage All</a>
+      </div>
+      {% for c in pending_company_list %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <strong>{{ c.company_name }}</strong>
+            <div class="small text-muted">{{ c.official_email }} · {{ c.industry }}</div>
+          </div>
+          <a href="{{ url_for('admin.company_detail', company_id=c.id) }}" class="btn btn-sm btn-primary">Review</a>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No pending company verifications.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">7-Day Registration Trends</h5>
+      {% for t in trends %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>{{ t.date }}</span>
+            <span>Students: <strong>{{ t.students }}</strong> · Companies: <strong>{{ t.companies }}</strong></span>
+          </div>
+          <div class="trend-bar-track d-flex">
+            <div class="trend-bar-fill bg-primary" style="width: {{ [t.students * 15, 75]|min }}%;"></div>
+            <div class="trend-bar-fill bg-success" style="width: {{ [t.companies * 15, 25]|min }}%;"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">AI-Assisted Fraud Flags (Human Review Required)</h5>
+        <a href="{{ url_for('admin.fraud_flags') }}" class="small">All Flags</a>
+      </div>
+      {% for flag in open_flags %}
+        <div class="py-2 border-bottom small">
+          <span class="badge bg-danger me-1">{{ flag.severity|upper }}</span>
+          <strong>{{ flag.entity_label }}</strong>
+          <div class="text-muted">{{ flag.reason }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No open fraud flags.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Administrative Activity</h5>
+        <a href="{{ url_for('admin.audit_logs') }}" class="small">Immutable Audit Log</a>
+      </div>
+      {% for log in recent_audit %}
+        <div class="py-2 border-bottom small">
+          <div class="d-flex justify-content-between">
+            <strong>{{ log.action }}</strong>
+            <span class="text-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+          </div>
+          <div class="text-muted">{{ log.target_label }} — {{ log.reason }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No audit entries recorded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

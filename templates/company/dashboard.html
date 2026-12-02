@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="company-header p-4 mb-4 shadow-sm">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h2 class="fw-bold mb-0">{{ company.company_name }}</h2>
+        <span class="badge bg-light text-dark">Platform-Approved</span>
+      </div>
+      <p class="mb-0 opacity-75">{{ company.industry }} · {{ company.location }} · Recruiter: {{ company.recruiter_name }}</p>
+    </div>
+    <a href="{{ url_for('company.create_job') }}" class="btn btn-light fw-semibold">
+      <i class="bi bi-plus-circle me-1"></i>Post New Job
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Total Jobs</div><div class="fs-3 fw-bold">{{ stats.total_jobs }}</div></div></div>
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Active Jobs</div><div class="fs-3 fw-bold text-success">{{ stats.active_jobs }}</div></div></div>
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Applicants</div><div class="fs-3 fw-bold text-primary">{{ stats.total_applicants }}</div></div></div>
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Shortlisted</div><div class="fs-3 fw-bold">{{ stats.shortlisted }}</div></div></div>
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Interviews</div><div class="fs-3 fw-bold text-info">{{ stats.interviews }}</div></div></div>
+  <div class="col-md-2 col-6"><div class="card-modern stat-card company-stat p-3"><div class="small text-muted">Selected</div><div class="fs-3 fw-bold text-success">{{ stats.selected }}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Your Job Listings</h5>
+      {% for job in jobs %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom gap-2">
+          <div>
+            <div class="fw-bold">{{ job.title }} <span class="badge bg-secondary-subtle text-dark ms-1">{{ job.job_type }}</span></div>
+            <div class="small text-muted">{{ job.location }} · Status: <strong>{{ job.moderation_status }}</strong> · {{ job.applications|length }} applicants</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('company.job_applicants', job_id=job.id) }}" class="btn btn-sm btn-primary">
+              Applicants ({{ job.applications|length }})
+            </a>
+            {% if job.moderation_status in ['active', 'closed_by_company'] %}
+              <form method="post" action="{{ url_for('company.toggle_job_status', job_id=job.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {{ 'Close' if job.is_active else 'Reopen' }}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No jobs posted yet. <a href="{{ url_for('company.create_job') }}">Create your first job listing</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Recent Recruitment History</h5>
+      {% for app in recent_apps %}
+        <div class="py-2 border-bottom small">
+          <div class="d-flex justify-content-between">
+            <strong>{{ app.student.full_name }}</strong>
+            <span class="badge bg-primary-subtle text-primary">{{ app.match_score }}%</span>
+          </div>
+          <div class="text-muted">{{ app.job.title }} · {{ app.status }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No applications received yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-2">Notifications</h6>
+      {% for n in notifications %}
+        <div class="small py-2 border-bottom">
+          <div class="fw-semibold">{{ n.title }}</div>
+          <div class="text-muted">{{ n.message }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No notifications.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

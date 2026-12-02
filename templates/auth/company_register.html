@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center my-3">
+  <div class="col-lg-8">
+    <div class="card-modern p-4 p-lg-5">
+      <div class="mb-4">
+        <span class="badge bg-success-subtle text-success mb-2">Company & Recruiter Onboarding</span>
+        <h3 class="fw-bold mb-1">Register Your Company</h3>
+        <p class="text-muted small mb-0">
+          New company accounts start in <strong>Pending Verification</strong> status. A Super Administrator will review your details before you can publish jobs or view applicant profiles.
+        </p>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Company Name *</label>
+            <input type="text" name="company_name" class="form-control" required value="{{ company_name or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Recruiter Name *</label>
+            <input type="text" name="recruiter_name" class="form-control" required value="{{ recruiter_name or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Official Email Address *</label>
+            <input type="email" name="official_email" class="form-control" required value="{{ official_email or '' }}" placeholder="hr@company.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Company Website *</label>
+            <input type="url" name="website" class="form-control" required value="{{ website or '' }}" placeholder="https://company.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Industry *</label>
+            <input type="text" name="industry" class="form-control" required value="{{ industry or '' }}" placeholder="e.g., Software & Cloud">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Company Location *</label>
+            <input type="text" name="location" class="form-control" required value="{{ location or '' }}" placeholder="e.g., Bengaluru, India">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Company Description *</label>
+            <textarea name="description" rows="3" class="form-control" required>{{ description or '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Password *</label>
+            <input type="password" name="password" class="form-control" required minlength="8">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Confirm Password *</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="8">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Optional Supporting Verification Document (PDF / PNG / JPG)</label>
+            <input type="file" name="verification_document" class="form-control" accept=".pdf,.png,.jpg,.jpeg">
+            <div class="form-text">Stored in private storage; visible only to Super Administrators during verification review.</div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-dark w-100 py-2 mt-4 fw-semibold">Submit Company Registration for Review</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

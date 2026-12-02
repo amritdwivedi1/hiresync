@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">{{ profile.extracted_full_name or current_user.full_name }}</h2>
+    <p class="text-muted mb-0">{{ profile.professional_headline or 'Candidate Profile' }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if profile.used_fallback %}
+      <span class="badge bg-warning text-dark px-3 py-2">Source: Local Fallback Analyzer</span>
+    {% else %}
+      <span class="badge bg-primary-subtle text-primary px-3 py-2">Source: {{ profile.analysis_provider|title }} AI</span>
+    {% endif %}
+    {% if profile.user_edited_fields_json %}
+      <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">Candidate Reviewed / Edited</span>
+    {% endif %}
+    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#editProfileCollapse">
+      <i class="bi bi-pencil me-1"></i>Review / Edit Details
+    </button>
+  </div>
+</div>
+
+<!-- Verified vs Extracted Distinction -->
+<div class="card-modern p-3 mb-4 bg-light">
+  <div class="row g-3 small">
+    <div class="col-md-4">
+      <span class="badge bg-success me-1">Verified Account Email</span>
+      <strong>{{ current_user.email }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="badge bg-secondary me-1">Resume-Extracted Email</span>
+      <span>{{ profile.extracted_email or 'Not found in resume' }}</span>
+    </div>
+    <div class="col-md-4">
+      <span class="badge bg-secondary me-1">Extracted Phone / Location</span>
+      <span>{{ profile.extracted_phone or 'N/A' }} · {{ profile.location or 'N/A' }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Optional Review & Edit Form (Never Mandatory) -->
+<div class="collapse mb-4" id="editProfileCollapse">
+  <div class="card-modern p-4">
+    <h5 class="fw-bold mb-3">Optional Profile Review & Correction</h5>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Display Name</label>
+          <input type="text" name="extracted_full_name" class="form-control" value="{{ profile.extracted_full_name or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Professional Headline</label>
+          <input type="text" name="professional_headline" class="form-control" value="{{ profile.professional_headline or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="text" name="extracted_phone" class="form-control" value="{{ profile.extracted_phone or '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Location</label>
+          <input type="text" name="location" class="form-control" value="{{ profile.location or '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Professional Summary</label>
+          <textarea name="professional_summary" rows="3" class="form-control">{{ profile.professional_summary or '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Technical Skills (comma-separated)</label>
+          <input type="text" name="technical_skills" class="form-control" value="{{ (profile.technical_skills_json or [])|join(', ') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Soft Skills (comma-separated)</label>
+          <input type="text" name="soft_skills" class="form-control" value="{{ (profile.soft_skills_json or [])|join(', ') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">LinkedIn URL</label>
+          <input type="url" name="linkedin_url" class="form-control" value="{{ profile.linkedin_url or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">GitHub URL</label>
+          <input type="url" name="github_url" class="form-control" value="{{ profile.github_url or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Portfolio URL</label>
+          <input type="url" name="portfolio_url" class="form-control" value="{{ profile.portfolio_url or '' }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-3">Save Optional Corrections</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">Professional Summary</h5>
+      <p class="mb-3">{{ profile.professional_summary or 'No summary extracted.' }}</p>
+      <div class="d-flex flex-wrap gap-3 small">
+        {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank"><i class="bi bi-linkedin me-1"></i>LinkedIn</a>{% endif %}
+        {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank"><i class="bi bi-github me-1"></i>GitHub</a>{% endif %}
+        {% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}" target="_blank"><i class="bi bi-globe me-1"></i>Portfolio</a>{% endif %}
+        <span><strong>Total Experience:</strong> {{ profile.total_experience_months if profile.total_experience_months is not none else 'N/A' }} months</span>
+      </div>
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Skills & Keywords</h5>
+      <div class="mb-3">
+        <div class="small fw-semibold text-muted mb-1">Technical Skills</div>
+        {% for sk in profile.all_skills %}<span class="skill-tag">{{ sk }}</span>{% else %}<span class="text-muted small">None</span>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <div class="small fw-semibold text-muted mb-1">Soft Skills</div>
+        {% for sk in profile.soft_skills_json or [] %}<span class="skill-tag soft">{{ sk }}</span>{% else %}<span class="text-muted small">None</span>{% endfor %}
+      </div>
+      <div>
+        <div class="small fw-semibold text-muted mb-1">Professional Keywords</div>
+        {% for kw in profile.keywords_json or [] %}<span class="badge bg-light text-dark border me-1 mb-1">{{ kw }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Experience Timeline</h5>
+      {% for exp in profile.experience_json or [] %}
+        <div class="timeline-item">
+          <div class="fw-bold">{{ exp.title or exp.company }}</div>
+          <div class="small text-primary">{{ exp.company }} {% if exp.duration %}· {{ exp.duration }}{% endif %}</div>
+          {% if exp.description %}<p class="small text-muted mb-0 mt-1">{{ exp.description }}</p>{% endif %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No formal full-time work experience entries extracted.</p>
+      {% endfor %}
+
+      {% if profile.internships_json %}
+        <h6 class="fw-bold mt-4 mb-3">Internships</h6>
+        {% for intern in profile.internships_json %}
+          <div class="timeline-item">
+            <div class="fw-bold">{{ intern.role or intern.company }}</div>
+            <div class="small text-primary">{{ intern.company }} {% if intern.duration %}· {{ intern.duration }}{% endif %}</div>
+            {% if intern.description %}<p class="small text-muted mb-0 mt-1">{{ intern.description }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Education Timeline</h5>
+      {% for edu in profile.education_json or [] %}
+        <div class="timeline-item">
+          <div class="fw-bold">{{ edu.degree or 'Degree' }} {% if edu.field_of_study %}in {{ edu.field_of_study }}{% endif %}</div>
+          <div class="small text-muted">{{ edu.institution }} {% if edu.graduation_year %}· Class of {{ edu.graduation_year }}{% endif %} {% if edu.gpa %}· GPA: {{ edu.gpa }}{% endif %}</div>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No education timeline extracted.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Projects, Certifications & Achievements</h5>
+      <h6 class="fw-semibold small text-uppercase text-muted">Projects</h6>
+      {% for p in profile.projects_json or [] %}
+        <div class="mb-3 pb-2 border-bottom">
+          <div class="fw-bold">{{ p.title }}</div>
+          <p class="small text-muted mb-1">{{ p.description }}</p>
+          {% for t in p.technologies or [] %}<span class="skill-tag">{{ t }}</span>{% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted">No projects extracted.</p>
+      {% endfor %}
+
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <h6 class="fw-semibold small text-uppercase text-muted">Certifications</h6>
+          <ul class="small ps-3">
+            {% for c in profile.certifications_json or [] %}
+              <li>{{ c.name }}{% if c.issuer %} ({{ c.issuer }}){% endif %}</li>
+            {% else %}
+              <li class="text-muted">None extracted</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-semibold small text-uppercase text-muted">Achievements</h6>
+          <ul class="small ps-3">
+            {% for a in profile.achievements_json or [] %}
+              <li>{{ a }}</li>
+            {% else %}
+              <li class="text-muted">None extracted</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">Recommended Roles</h5>
+      {% for r in profile.recommended_job_roles_json or [] %}
+        <div class="badge bg-primary-subtle text-primary me-1 mb-1 p-2">{{ r }}</div>
+      {% else %}
+        <p class="small text-muted mb-0">Upload resume to generate role recommendations.</p>
+      {% endfor %}
+    </div>
+
+    {% if current_rv %}
+      <div class="card-modern p-4 mb-4">
+        <h5 class="fw-bold mb-2">Resume Preview (v{{ current_rv.version_number }})</h5>
+        <p class="small text-muted mb-2">{{ current_rv.original_filename }}</p>
+        <iframe src="{{ url_for('student.access_resume_file', version_id=current_rv.id) }}" class="w-100 rounded border mb-2" style="height: 360px;"></iframe>
+        <a href="{{ url_for('student.access_resume_file', version_id=current_rv.id, download=1) }}" class="btn btn-outline-secondary btn-sm w-100">Download PDF</a>
+      </div>
+    {% endif %}
+
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-2">Resume Version History</h5>
+      {% for rv in resume_versions %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <strong>v{{ rv.version_number }}</strong> · {{ rv.original_filename[:22] }}
+            <div class="text-muted">{{ rv.analysis_provider }} · {{ rv.created_at.strftime('%Y-%m-%d') }}</div>
+          </div>
+          {% if rv.is_current %}<span class="badge bg-success">Current</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

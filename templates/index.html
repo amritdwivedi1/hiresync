@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-section p-4 p-lg-5 mb-5 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-primary-subtle text-primary-emphasis mb-3 px-3 py-2 rounded-pill">
+        <i class="bi bi-stars me-1"></i>AI-Powered Resume Profiles · Zero Manual Forms
+      </span>
+      <h1 class="display-5 fw-bold mb-3">Upload your PDF resume once. Let AI build your career profile.</h1>
+      <p class="lead text-light opacity-75 mb-4">
+        HireSync extracts your skills, education, projects, and experience using PyMuPDF + structured AI analysis
+        (with an instant free local fallback), ranks jobs with explainable compatibility scores, and lets you apply in one confirmation click.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary btn-lg px-4">Open Student Dashboard</a>
+          {% elif current_user.role == 'company' %}
+            <a href="{{ url_for('company.dashboard') }}" class="btn btn-success btn-lg px-4">Open Company Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-light btn-lg px-4">Open Super Admin Dashboard</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('auth.student_register') }}" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Student Quick Sign Up
+          </a>
+          <a href="{{ url_for('auth.company_register') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-building me-2"></i>Register Company
+          </a>
+        {% endif %}
+        <a href="{{ url_for('public.job_list') }}" class="btn btn-link text-white text-decoration-none btn-lg">
+          Explore {{ total_jobs }} Active Jobs <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="bg-white text-dark rounded-4 p-4 shadow">
+        <h6 class="text-uppercase text-muted fw-bold small mb-3">Live Platform Snapshot</h6>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>Active Approved Jobs</span>
+          <strong class="text-primary">{{ total_jobs }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>Verified Companies</span>
+          <strong class="text-success">{{ total_companies }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2">
+          <span>Registered Students</span>
+          <strong>{{ total_students }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card-modern p-4 h-100">
+      <div class="fs-3 text-primary mb-2"><i class="bi bi-magic"></i></div>
+      <h5 class="fw-bold">1. PDF-Only Onboarding</h5>
+      <p class="text-muted mb-0">Students sign up with just 4 fields and upload a PDF resume. PII is redacted before external AI calls, with a free local analyzer fallback.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-modern p-4 h-100">
+      <div class="fs-3 text-success mb-2"><i class="bi bi-bar-chart-line"></i></div>
+      <h5 class="fw-bold">2. Explainable Matching</h5>
+      <p class="text-muted mb-0">Weighted compatibility scoring evaluates required skills, preferred skills, keyword relevance, experience, and education — showing matched and missing skills.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-modern p-4 h-100">
+      <div class="fs-3 text-indigo mb-2"><i class="bi bi-shield-check"></i></div>
+      <h5 class="fw-bold">3. Super Admin Governance</h5>
+      <p class="text-muted mb-0">Every company is reviewed before publishing jobs, suspicious patterns are flagged for human review, and all moderation actions write immutable audit logs.</p>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Latest Approved Opportunities</h4>
+  <a href="{{ url_for('public.job_list') }}" class="btn btn-sm btn-outline-primary">View All Jobs</a>
+</div>
+<div class="row g-3">
+  {% for job in featured_jobs %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card-modern p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge bg-primary-subtle text-primary">{{ job.job_type }}</span>
+          <small class="text-muted">{{ job.location }}</small>
+        </div>
+        <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+        <div class="text-muted small mb-3">{{ job.company.company_name }}</div>
+        <div class="mb-3">
+          {% for sk in (job.required_skills_json or [])[:4] %}
+            <span class="skill-tag">{{ sk }}</span>
+          {% endfor %}
+        </div>
+        <div class="mt-auto d-flex justify-content-between align-items-center">
+          <span class="small fw-semibold text-success">{{ job.salary_display or 'Competitive' }}</span>
+          <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">View Role</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="card-modern p-4 text-center text-muted">No active approved job listings yet.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

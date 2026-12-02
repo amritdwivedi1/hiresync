@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Student Account Management</h2>
+</div>
+
+<form method="get" class="card-modern p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search student name or email"></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for st in ['active', 'suspended', 'banned', 'soft_deleted'] %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div>
+  </div>
+</form>
+
+<div class="card-modern p-3 table-responsive">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Email</th>
+        <th>Resume Status</th>
+        <th>Account Status</th>
+        <th>Flags</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td class="fw-semibold">{{ s.full_name }}</td>
+          <td>{{ s.email }}</td>
+          <td class="small">{{ s.candidate_profile.analysis_provider if s.candidate_profile else 'None' }}</td>
+          <td>
+            <span class="badge {% if s.account_status == 'active' %}bg-success{% elif s.account_status == 'suspended' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ s.account_status }}
+            </span>
+          </td>
+          <td>
+            {% if s.id in flagged_ids %}
+              <span class="badge bg-danger">Flagged</span>
+            {% else %}
+              <span class="text-muted small">Clean</span>
+            {% endif %}
+          </td>
+          <td><a href="{{ url_for('admin.student_detail', user_id=s.id) }}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card-modern p-4 p-lg-5">
+      <h3 class="fw-bold mb-1">Report Applicant / Candidate</h3>
+      <p class="text-muted small mb-4">Companies can only report candidates who applied to their jobs. Reports are investigated by the Super Administrator.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Select Applicant</label>
+          <select name="student_id" class="form-select" required>
+            {% for s in students %}
+              <option value="{{ s.id }}" {% if pre_student_id|string == s.id|string %}selected{% endif %}>{{ s.full_name }} ({{ s.email }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category</label>
+          <select name="category" class="form-select" required>
+            <option value="Fake Candidate Profile">Fake Candidate Profile</option>
+            <option value="Suspicious Resume">Suspicious Resume</option>
+            <option value="Spam Applications">Spam Applications</option>
+            <option value="Inappropriate Candidate Behavior">Inappropriate Candidate Behavior</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description *</label>
+          <textarea name="description" rows="4" class="form-control" required minlength="10"></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Optional Evidence</label>
+          <textarea name="evidence_text" rows="2" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger w-100 fw-semibold">Submit Candidate Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

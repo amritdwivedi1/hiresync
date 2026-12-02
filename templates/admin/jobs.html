@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Job Listing Moderation</h2>
+<form method="get" class="card-modern p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search job title or company"></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Moderation Statuses</option>
+        {% for st in ['active', 'suspended', 'removed', 'closed_by_company', 'hidden_by_company_status'] %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div>
+  </div>
+</form>
+
+{% for j in jobs %}
+  <div class="card-modern p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="fw-bold mb-0">{{ j.title }}</h5>
+          <span class="badge bg-secondary-subtle text-dark">{{ j.moderation_status }}</span>
+          {% if j.id in flagged_job_ids %}<span class="badge bg-danger">Suspicious Flag</span>{% endif %}
+        </div>
+        <div class="small text-muted">{{ j.company.company_name }} · {{ j.location }}</div>
+        <p class="small text-muted mt-2 mb-0">{{ j.description[:180] }}</p>
+      </div>
+      <form method="post" action="{{ url_for('admin.moderate_job', job_id=j.id) }}" class="d-flex gap-2 align-items-center flex-wrap">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" class="form-select form-select-sm" style="width: 150px;">
+          <option value="suspended">Suspend</option>
+          <option value="removed">Remove (Fake/Misleading)</option>
+          <option value="closed_by_company">Close</option>
+          <option value="active">Restore Active</option>
+        </select>
+        <input type="text" name="reason" class="form-control form-control-sm" style="width: 220px;" required placeholder="Reason (required)">
+        <button type="submit" class="btn btn-sm btn-dark">Apply</button>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

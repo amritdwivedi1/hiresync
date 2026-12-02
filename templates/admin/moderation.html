@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Suspended, Banned Accounts & Review Appeals</h2>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Restricted Accounts ({{ restricted_users|length }})</h5>
+      {% for u in restricted_users %}
+        <div class="py-3 border-bottom">
+          <div class="d-flex justify-content-between">
+            <strong>{{ u.full_name }} ({{ u.role }})</strong>
+            <span class="badge bg-danger">{{ u.account_status }}</span>
+          </div>
+          <div class="small text-muted mb-2">{{ u.email }} · Reason: {{ u.restriction_reason }}</div>
+          <form method="post" action="{{ url_for('admin.moderate_user', user_id=u.id) }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="restore">
+            <input type="text" name="reason" class="form-control form-control-sm" required placeholder="Restoration reason">
+            <button type="submit" class="btn btn-sm btn-success">Restore</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No suspended or banned accounts.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Account Review Appeals ({{ appeals|length }})</h5>
+      {% for a in appeals %}
+        <div class="py-3 border-bottom">
+          <div class="d-flex justify-content-between">
+            <strong>{{ a.user.full_name if a.user else a.user_id }} ({{ a.user.email if a.user else '' }})</strong>
+            <span class="badge bg-info text-dark">{{ a.status }}</span>
+          </div>
+          <p class="small my-2">{{ a.reason }}</p>
+          {% if a.status == 'Pending' %}
+            <form method="post" action="{{ url_for('admin.review_appeal', appeal_id=a.id) }}" class="row g-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="col-6"><input type="text" name="admin_response" class="form-control form-control-sm" placeholder="Response notes"></div>
+              <div class="col-3"><button type="submit" name="decision" value="Approved" class="btn btn-sm btn-success w-100">Approve</button></div>
+              <div class="col-3"><button type="submit" name="decision" value="Rejected" class="btn btn-sm btn-danger w-100">Reject</button></div>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No appeals submitted.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

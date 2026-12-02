@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">{{ student.full_name }}</h2>
+    <div class="text-muted">{{ student.email }} · Status: <strong>{{ student.account_status }}</strong></div>
+  </div>
+  <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary btn-sm">Back to Students</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">Profile & Resume Overview</h5>
+      {% if profile %}
+        <p class="small"><strong>Headline:</strong> {{ profile.professional_headline }}</p>
+        <p class="small"><strong>Analyzer:</strong> {{ profile.analysis_provider }} (Fallback: {{ profile.used_fallback }})</p>
+        <div class="mb-2">{% for sk in profile.all_skills %}<span class="skill-tag">{{ sk }}</span>{% endfor %}</div>
+        {% if profile.current_resume_version_id %}
+          <a href="{{ url_for('student.access_resume_file', version_id=profile.current_resume_version_id) }}" target="_blank" class="btn btn-sm btn-outline-dark mt-2">Inspect Private PDF Resume</a>
+        {% endif %}
+      {% else %}
+        <p class="small text-muted">No resume uploaded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">Fraud Flags & Reports</h5>
+      {% for f in flags %}
+        <div class="alert alert-warning small"><strong>{{ f.rule_code }} ({{ f.severity }}):</strong> {{ f.reason }}</div>
+      {% else %}
+        <p class="small text-muted">No fraud flags.</p>
+      {% endfor %}
+      {% for r in reports %}
+        <div class="alert alert-danger small"><strong>Report #{{ r.id }} ({{ r.category }}):</strong> {{ r.description }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-2">Moderation History</h5>
+      {% for h in history %}
+        <div class="small py-2 border-bottom">
+          <strong>{{ h.action_type|upper }}</strong> · {{ h.created_at.strftime('%Y-%m-%d %H:%M') }} — {{ h.reason }}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No prior moderation actions.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-modern p-4 mb-3">
+      <h5 class="fw-bold mb-3">Moderation Actions</h5>
+
+      {% if student.account_status == 'active' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=student.id) }}" class="mb-4 pb-3 border-bottom" onsubmit="return confirm('Confirm temporary suspension of this student account?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="suspend">
+          <h6 class="fw-bold text-warning">Temporarily Suspend Account</h6>
+          <div class="mb-2"><input type="number" name="duration_days" class="form-control form-control-sm" value="7" min="1" placeholder="Duration (days)"></div>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Reason (required)"></div>
+          <div class="mb-2"><input type="text" name="internal_notes" class="form-control form-control-sm" placeholder="Optional internal notes"></div>
+          <button type="submit" class="btn btn-warning btn-sm w-100">Suspend Student</button>
+        </form>
+      {% endif %}
+
+      {% if student.account_status != 'banned' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=student.id) }}" class="mb-4 pb-3 border-bottom" onsubmit="return confirm('PERMANENT BAN: This will immediately revoke all active sessions and block login. Continue?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="ban">
+          <h6 class="fw-bold text-danger">Permanently Ban Account</h6>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Ban reason (required)"></div>
+          <div class="mb-2"><input type="text" name="internal_notes" class="form-control form-control-sm" placeholder="Optional internal notes"></div>
+          <button type="submit" class="btn btn-danger btn-sm w-100">Ban Permanently & Revoke Sessions</button>
+        </form>
+      {% endif %}
+
+      {% if student.account_status != 'active' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=student.id) }}" class="mb-4 pb-3 border-bottom">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="restore">
+          <h6 class="fw-bold text-success">Restore Account</h6>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Restoration reason"></div>
+          <button type="submit" class="btn btn-success btn-sm w-100">Restore Student Account</button>
+        </form>
+      {% endif %}
+
+      {% if student.account_status != 'soft_deleted' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=student.id) }}" onsubmit="return confirm('Soft-delete this account under retention policy?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="soft_delete">
+          <h6 class="fw-bold text-secondary">Soft Delete (Data Retention Policy)</h6>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Deletion reason"></div>
+          <button type="submit" class="btn btn-outline-danger btn-sm w-100">Soft Delete Account</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

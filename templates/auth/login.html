@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center my-5">
+  <div class="col-md-5">
+    <div class="card-modern p-4 p-lg-5">
+      <h3 class="fw-bold mb-1">Sign In to HireSync</h3>
+      <p class="text-muted small mb-4">For Students and Company Recruiters</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email Address</label>
+          <input type="email" name="email" class="form-control" required value="{{ email or '' }}">
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Password</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign In</button>
+      </form>
+      <hr class="my-4">
+      <div class="d-flex justify-content-between small">
+        <a href="{{ url_for('auth.student_register') }}">Student Quick Sign Up</a>
+        <a href="{{ url_for('auth.company_register') }}">Company Registration</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

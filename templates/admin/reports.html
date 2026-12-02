@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Reports & Investigation Panel</h2>
+  <form method="get" class="d-flex gap-2">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for st in ['Pending', 'Under Investigation', 'Resolved', 'Dismissed'] %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% for r in reports %}
+  <div class="card-modern p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+      <div>
+        <span class="badge bg-dark me-1">Report #{{ r.id }}</span>
+        <span class="badge bg-warning text-dark me-1">{{ r.status }}</span>
+        <strong>{{ r.category }}</strong> · Target: <strong>{{ r.reported_label }}</strong> ({{ r.reported_entity_type }})
+      </div>
+      <small class="text-muted">Reporter ID #{{ r.reporter_id }} · {{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </div>
+    <p class="small mb-2">{{ r.description }}</p>
+    {% if r.evidence_text %}<div class="small bg-light p-2 rounded mb-3"><strong>Evidence:</strong> {{ r.evidence_text }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('admin.resolve_report', report_id=r.id) }}" class="row g-2 align-items-center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          {% for st in ['Pending', 'Under Investigation', 'Resolved', 'Dismissed'] %}
+            <option value="{{ st }}" {% if r.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-7">
+        <input type="text" name="resolution_notes" class="form-control form-control-sm" value="{{ r.resolution_notes or '' }}" placeholder="Administrative resolution notes...">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-sm btn-primary w-100">Update</button>
+      </div>
+    </form>
+  </div>
+{% else %}
+  <div class="card-modern p-4 text-center text-muted">No reports in this category.</div>
+{% endfor %}
+{% endblock %}

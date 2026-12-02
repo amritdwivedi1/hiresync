@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">{{ company.company_name }}</h2>
+    <div class="text-muted">Status: <strong>{{ company.verification_status }}</strong> · {{ company.official_email }}</div>
+  </div>
+  <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-secondary btn-sm">Back to Companies</a>
+</div>
+
+<div class="alert alert-secondary small">
+  <strong>Policy Reminder:</strong> Approving a company enables platform recruitment features based on administrative review and does not represent legal or regulatory verification.
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Submitted Company Details</h5>
+      <p class="small mb-1"><strong>Recruiter:</strong> {{ company.recruiter_name }}</p>
+      <p class="small mb-1"><strong>Website:</strong> <a href="{{ company.website }}" target="_blank">{{ company.website }}</a></p>
+      <p class="small mb-1"><strong>Industry / Location:</strong> {{ company.industry }} · {{ company.location }}</p>
+      <p class="small mt-2">{{ company.description }}</p>
+
+      <h6 class="fw-bold mt-3">Supporting Verification Documents (Private)</h6>
+      {% for doc in company.documents %}
+        <a href="{{ url_for('admin.view_company_doc', doc_id=doc.id) }}" target="_blank" class="btn btn-sm btn-outline-dark me-2 mb-2">
+          <i class="bi bi-file-earmark-lock me-1"></i>{{ doc.original_filename }}
+        </a>
+      {% else %}
+        <p class="small text-muted mb-0">No supporting documents uploaded.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">AI-Assisted Suspicion Indicators</h5>
+      {% for f in flags %}
+        <div class="alert alert-warning small"><strong>{{ f.rule_code }} ({{ f.severity }}):</strong> {{ f.reason }}</div>
+      {% else %}
+        <p class="small text-muted mb-0">No automated fraud flags on this company.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-2">Company Job Listings ({{ company.jobs|length }})</h5>
+      {% for j in company.jobs %}
+        <div class="small py-2 border-bottom d-flex justify-content-between">
+          <span><strong>{{ j.title }}</strong> ({{ j.moderation_status }})</span>
+          <span>{{ j.applications|length }} applicants</span>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No jobs posted.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Administrative Decisions</h5>
+
+      {% if company.verification_status in ['Pending Verification', 'Rejected'] %}
+        <form method="post" action="{{ url_for('admin.approve_company', company_id=company.id) }}" class="mb-3 pb-3 border-bottom" onsubmit="return confirm('Approve this company to publish jobs and view applicants?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><input type="text" name="notes" class="form-control form-control-sm" placeholder="Optional approval notes"></div>
+          <button type="submit" class="btn btn-success w-100">Approve Company</button>
+        </form>
+      {% endif %}
+
+      {% if company.verification_status == 'Pending Verification' %}
+        <form method="post" action="{{ url_for('admin.reject_company', company_id=company.id) }}" class="mb-3 pb-3 border-bottom" onsubmit="return confirm('Reject this company registration?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Rejection reason (required)"></div>
+          <button type="submit" class="btn btn-outline-danger w-100">Reject Registration</button>
+        </form>
+      {% endif %}
+
+      {% if company.user and company.user.account_status == 'active' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=company.user_id) }}" class="mb-3 pb-3 border-bottom" onsubmit="return confirm('Suspend this company and hide all active job listings?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="suspend">
+          <h6 class="fw-bold text-warning">Suspend Company</h6>
+          <div class="mb-2"><input type="number" name="duration_days" class="form-control form-control-sm" value="7" min="1"></div>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Suspension reason"></div>
+          <button type="submit" class="btn btn-warning btn-sm w-100">Suspend & Hide Jobs</button>
+        </form>
+      {% endif %}
+
+      {% if company.user and company.user.account_status != 'banned' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=company.user_id) }}" class="mb-3 pb-3 border-bottom" onsubmit="return confirm('PERMANENT BAN: Revoke sessions and hide all company jobs?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="ban">
+          <h6 class="fw-bold text-danger">Ban Company Permanently</h6>
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Ban reason (required)"></div>
+          <button type="submit" class="btn btn-danger btn-sm w-100">Ban Company Permanently</button>
+        </form>
+      {% endif %}
+
+      {% if company.user and company.user.account_status != 'active' %}
+        <form method="post" action="{{ url_for('admin.moderate_user', user_id=company.user_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="restore">
+          <div class="mb-2"><input type="text" name="reason" class="form-control form-control-sm" required placeholder="Restoration reason"></div>
+          <button type="submit" class="btn btn-success btn-sm w-100">Restore Company Account</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

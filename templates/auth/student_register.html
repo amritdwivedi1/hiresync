@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-md-6 col-lg-5">
+    <div class="card-modern p-4 p-lg-5">
+      <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary mb-2">Step 1 of 2 · Quick Sign Up</span>
+        <h3 class="fw-bold mb-1">Student Registration</h3>
+        <p class="text-muted small mb-0">No lengthy forms. Next step: upload your PDF resume once and AI generates your profile.</p>
+      </div>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="full_name" class="form-control" required value="{{ full_name or '' }}" placeholder="e.g., Ananya Sharma">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email Address</label>
+          <input type="email" name="email" class="form-control" required value="{{ email or '' }}" placeholder="you@university.edu">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Password</label>
+          <input type="password" name="password" class="form-control" required minlength="8" placeholder="Minimum 8 characters">
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Confirm Password</label>
+          <input type="password" name="confirm_password" class="form-control" required minlength="8" placeholder="Re-enter password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+          Create Account & Upload Resume <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+      <div class="text-center mt-3 small text-muted">
+        Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a> ·
+        Hiring? <a href="{{ url_for('auth.company_register') }}">Company registration</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

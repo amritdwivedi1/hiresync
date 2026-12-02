@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card-modern p-4 p-lg-5 my-4 mx-auto border-danger" style="max-width: 680px;">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="fs-1 text-danger"><i class="bi bi-slash-circle"></i></div>
+    <div>
+      <h3 class="fw-bold mb-0">Account Access Restricted</h3>
+      <p class="text-muted mb-0">Moderation enforcement notice</p>
+    </div>
+  </div>
+
+  {% if restricted_user %}
+    <div class="alert alert-danger">
+      <div><strong>Account:</strong> {{ restricted_user.full_name }} ({{ restricted_user.email }})</div>
+      <div><strong>Status:</strong> <span class="text-uppercase fw-bold">{{ restricted_user.account_status }}</span></div>
+      <div><strong>Reason:</strong> {{ restricted_user.restriction_reason or 'Policy or administrative restriction.' }}</div>
+      {% if restricted_user.account_status == 'suspended' and restricted_user.suspended_until %}
+        <div><strong>Suspended Until:</strong> {{ restricted_user.suspended_until.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+      {% endif %}
+    </div>
+
+    {% if existing_appeal %}
+      <div class="alert alert-info">
+        <strong>Review Request Status: {{ existing_appeal.status }}</strong>
+        <p class="mb-1 mt-1">{{ existing_appeal.reason }}</p>
+        {% if existing_appeal.admin_response %}
+          <div class="small text-muted">Administrator Response: {{ existing_appeal.admin_response }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if not existing_appeal or existing_appeal.status != 'Pending' %}
+      <form method="post" class="mt-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h6 class="fw-bold">Request Administrative Review / Appeal</h6>
+        <p class="text-muted small">Explain why your account should be reviewed or restored. A Super Administrator will review your request.</p>
+        <div class="mb-3">
+          <textarea name="appeal_reason" rows="4" class="form-control" required minlength="10" placeholder="Provide details for the administrator review..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Review Request</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">Your account has been restricted by an administrator. Sign in to view restriction details.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Go to Sign In</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card-modern p-4 p-lg-5 my-4 mx-auto" style="max-width: 720px;">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="fs-1 text-warning"><i class="bi bi-hourglass-split"></i></div>
+    <div>
+      <h3 class="fw-bold mb-0">{{ company.company_name if company else 'Company Account' }}</h3>
+      <span class="badge bg-warning text-dark mt-1">Status: {{ company.verification_status if company else 'Pending Verification' }}</span>
+    </div>
+  </div>
+
+  {% if company and company.verification_status == 'Rejected' %}
+    <div class="alert alert-danger">
+      <strong>Registration Rejected:</strong> {{ company.rejection_reason or 'Rejected by Super Administrator.' }}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      Your company registration is currently under administrative review. Until approved by the Super Administrator, you cannot publish job listings, access private candidate profiles, or accept applications.
+    </div>
+  {% endif %}
+
+  <div class="small text-muted border-top pt-3 mt-3">
+    <strong>Platform Notice:</strong> Administrative approval confirms platform moderation review of submitted details and does not constitute legal or government entity verification.
+  </div>
+</div>
+{% endblock %}

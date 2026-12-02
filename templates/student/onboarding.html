@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center my-3">
+  <div class="col-lg-8">
+    <div class="card-modern p-4 p-lg-5">
+      <div class="mb-4">
+        <span class="badge bg-primary-subtle text-primary mb-2">Step 2 of 2 · PDF Resume Onboarding</span>
+        <h2 class="fw-bold mb-1">Upload Your PDF Resume Once</h2>
+        <p class="text-muted mb-0">
+          No profile forms required. We extract text locally with PyMuPDF, redact unnecessary personal identifiers, and build your structured profile + personalized job recommendations automatically.
+        </p>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="resume-upload-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="upload-dropzone mb-3">
+          <div class="fs-1 text-primary mb-2"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h5 class="fw-bold mb-1">Select or Drag & Drop your PDF Resume</h5>
+          <p class="text-muted small mb-3">Accepted format: PDF only (max 5 MB, text-selectable PDF)</p>
+          <input type="file" name="resume" accept=".pdf,application/pdf" class="form-control mx-auto" style="max-width: 380px;" required>
+          <div id="selected-file-name" class="small text-primary fw-semibold mt-2"></div>
+        </div>
+
+        <div class="form-check p-3 bg-light rounded-3 border mb-4">
+          <input class="form-check-input ms-0 me-2" type="checkbox" name="consent_external_ai" id="consentExternalAI" checked>
+          <label class="form-check-label small" for="consentExternalAI">
+            <strong>External AI Processing Consent:</strong> I consent to sending my PII-redacted resume text to the configured external AI provider (free-tier Gemini or Groq) for structured extraction. If unchecked or unavailable, HireSync automatically uses the free local fallback analyzer.
+          </label>
+        </div>
+
+        <div id="ai-progress-container" class="d-none mb-4">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span id="ai-progress-step">Starting PDF analysis...</span>
+            <span class="text-primary">Processing</span>
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 15%"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+          <i class="bi bi-stars me-2"></i>Analyze Resume & Generate Profile
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+storage/resumes/*.pdf
+storage/company_docs/*
+storage/evidence/*
+!storage/resumes/.gitkeep
+!storage/company_docs/.gitkeep
+!storage/evidence/.gitkeep
+instance/
+.pytest_cache/

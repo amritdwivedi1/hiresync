@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">My Job Applications</h2>
+{% for app in applications %}
+  <div class="card-modern p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h5 class="fw-bold mb-1">
+          <a href="{{ url_for('public.job_detail', job_id=app.job.id) }}" class="text-decoration-none">{{ app.job.title }}</a>
+        </h5>
+        <div class="text-muted small">{{ app.job.company.company_name }} · {{ app.job.location }}</div>
+        <div class="small text-muted mt-1">
+          Submitted Resume: <strong>v{{ app.resume_version.version_number }} ({{ app.resume_version.original_filename }})</strong> ·
+          Compatibility: <strong>{{ app.match_score }}%</strong> ·
+          Applied {{ app.created_at.strftime('%Y-%m-%d') }}
+        </div>
+      </div>
+      <span class="badge bg-primary px-3 py-2">{{ app.status }}</span>
+    </div>
+    {% if app.interviews %}
+      <div class="alert alert-success mt-3 mb-0 small">
+        <strong>Interview Scheduled:</strong>
+        {% for iv in app.interviews %}
+          <div>{{ iv.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') }} ({{ iv.mode }}) {% if iv.meeting_link_or_location %}· {{ iv.meeting_link_or_location }}{% endif %} {% if iv.notes %}— {{ iv.notes }}{% endif %}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card-modern p-5 text-center text-muted">No applications submitted yet. <a href="{{ url_for('student.dashboard') }}">Browse recommendations</a>.</div>
+{% endfor %}
+{% endblock %}
