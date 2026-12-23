@@ -1,1 +1,1 @@
-{"framework":null,"outputDirectory":"public","rewrites":[{"source":"/:path*","destination":"https://hiresync-ioqs.onrender.com/:path*"}]}
+{"framework":null,"outputDirectory":"public","rewrites":[{"source":"/","destination":"https://hiresync-ioqs.onrender.com/"},{"source":"/:path*","destination":"https://hiresync-ioqs.onrender.com/:path*"}]}
